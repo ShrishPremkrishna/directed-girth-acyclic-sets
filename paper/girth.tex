@@ -1,0 +1,366 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Directed girth and acyclic sets},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{question}{Question}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dchi}{\vec\chi}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+
+\title{Directed girth and acyclic sets}
+\author{Shrish Premkrishna}
+\date{December 22, 2026}
+\subjclass[2020]{Primary 05C20; Secondary 05C15, 05C35, 05D40}
+\keywords{Directed girth, acyclic set, dichromatic number, Erd\H{o}s--Hajnal conjecture}
+\thanks{Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}.}
+
+\begin{document}
+\begin{abstract}
+How large an acyclic set must a digraph on $N$ vertices have if it contains no short directed cycle? Directed girth of order $\log\log N$ forces acyclic sets of polynomial size. Directed girth $(1-o(1))\log\log N/\log\log\log N$ does not: there are examples in which all acyclic sets have size $N^{o(1)}$, so that the dichromatic number is $N^{1-o(1)}$.
+For every fixed $g\ge4$, directed girth $g$ forces acyclic sets of size $\exp(c(\log N)^{1-1/\floor{g/2}})$, and does not force more than $\exp(C(\log N)^{1-1/(g-1)})$. The construction uses a method of Hajebi. Both theorems have been formally verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Erd\H{o}s~\cite{Erdos} proved that there are graphs of large girth and large chromatic number. His proof finds graphs of large girth in which all independent sets are small. For digraphs one asks for sets without directed cycles in place of independent sets. A set of vertices is \emph{acyclic} if it induces no directed cycle, and the \emph{dichromatic number} $\dchi(D)$ is the least number of acyclic sets into which the vertices of $D$ can be partitioned.
+Let $\beta(D)$ be the size of a largest acyclic set, so that $\dchi(D)\ge N/\beta(D)$ if $D$ has $N$ vertices. The \emph{directed girth} of $D$ is the length of its shortest directed cycle. We only consider directed girth at least~$4$. In particular there are no loops, and no two vertices are joined in both directions.
+
+How small can $\beta(D)$ be if the directed girth is large? Without directions there is little room. A graph on $N$ vertices without triangles has an independent set of $\floor{\sqrt N}$ vertices, so there is always one of polynomial size. Digraphs behave differently. All acyclic sets can have size $N^{o(1)}$ even if the directed girth tends to infinity~\cite{Dugongue}. We determine, up to a factor of order $\log\log\log N$, how large the directed girth can then be. All logarithms are natural.
+
+\begin{theorem}\label{thm:threshold}
+\begin{enumerate}
+\item For every $C>0$ there is $c>0$ such that for all sufficiently large $N$, every digraph on $N$ vertices of directed girth at least $C\log\log N$ has an acyclic set of size at least $N^c$.
+\item There are digraphs on $N$ vertices of directed girth at least
+\[
+ (1-o(1))\frac{\log\log N}{\log\log\log N}
+\]
+in which every acyclic set has size at most $N^{o(1)}$. Here $o(1)$ refers to $N\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+The proof of (i) starts from an induced subdigraph in which $\beta$ is as small as possible compared with a power of the number of vertices, so that one step from a set to its out-neighbours becomes a recursion for the size of balls. The proof of (ii) runs the method of Hajebi~\cite{Hajebi} directly on a directed cycle, where a bound for the rank of a matrix takes the place of the hypergraph from which Hajebi starts.
+
+The dichromatic number of the digraphs in (ii) is $N^{1-o(1)}$. In (i) one can take any $c<e^{-2/C}$. If the directed girth exceeds $\log\log N$ by a factor that tends to infinity, then $\beta(D)\ge N^{1-o(1)}$ and even $\dchi(D)\le N^{o(1)}$, as we explain in Section~\ref{sec:lower}.
+
+For fixed directed girth we have the following bounds.
+
+\begin{theorem}\label{thm:fixed}
+Let $g\ge4$.
+\begin{enumerate}
+\item Every digraph on $N$ vertices of directed girth at least $g$ has an acyclic set of size at least
+\[
+ \exp\bigl(\tfrac14(\log N)^{1-1/\floor{g/2}}\bigr).
+\]
+\item There is $C=C(g)$ such that for every $N$ there is a digraph on $N$ vertices of directed girth at least $g$ in which every acyclic set has size at most
+\[
+ \exp\bigl(C(\log N)^{1-1/(g-1)}\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+The constant $\frac14$ is the one in the Lean statement, and the proof gives $\sqrt{\log(4/3)}>\frac12$. For odd $g$ the bound in (i) can be improved by a factor of order $(\log\log N)^{1/\floor{g/2}}$ in the exponent, see~\eqref{eq:odd}.
+
+\subsection*{What was known}
+Harutyunyan, McDiarmid and Puig i Surroca~\cite{HMP} conjectured that for every tournament $H$, every digraph on $N$ vertices that does not contain $H$ has an acyclic set of size $N^c$ with $c=c(H)>0$. If $H$ is the directed triangle, then the digraphs in question have no directed triangle, but two vertices may be joined in both directions. Hajebi~\cite[Theorem~2.10]{Hajebi} disproved the conjecture in this case, with examples of directed girth at least~$4$. We use the method of that proof for our construction.
+
+At the other end, Keevash, Li, Mohar and Reed~\cite[Theorem~3]{KLMR} showed that for $N\ge r\ge3$ a digraph on $N$ vertices of directed girth more than $r$ becomes acyclic after the deletion of at most $3(N/r)\log_2N\log_2\log_2N$ vertices. So directed girth of order $\log N\log\log N$ forces an acyclic set with half of the vertices. Their proof also grows in- and out-balls around a vertex. Their aim is to determine how large the directed girth can be for a given dichromatic number.
+
+For $g=4$ the lower bound in Theorem~\ref{thm:fixed}(i) is due to Harutyunyan, McDiarmid and Puig i Surroca~\cite[Proposition~3.4 of the arXiv version]{HMP}, for all digraphs without directed triangles. They prove $\beta(D)\ge c_\delta\exp(\delta\sqrt{\log N})$ for every $\delta<\sqrt{\log4}$, which is a better constant than ours. They take a vertex with many in- and out-neighbours and use that no arc goes from the out-neighbours to the in-neighbours. Our proof extends this to balls of larger radius, and the step that makes this work is the expansion property~\eqref{eq:expand}.
+
+For every fixed $g$ there is a simple example in which acyclic sets are small. Gadouleau and Riis~\cite[Example~11]{GR} showed that the $\rho$-th strong power of the directed $g$-cycle has directed girth $g$ and that its largest acyclic sets have $(g-1)^\rho$ of the $N=g^\rho$ vertices. This is a power of $N$ with an exponent smaller than~$1$. We use these digraphs in Section~\ref{sec:construction}. Constructions with acyclic sets of size $N^{o(1)}$ are given in a note by Dugongue~\cite[Theorem~2]{Dugongue} of December~6, 2026, which applies the main theorem of~\cite{Hajebi} to the directed $g$-cycle.
+It shows that there are digraphs of directed girth of order $(\log\log N)^{1/4}$ with $\beta=N^{o(1)}$, and for every fixed $g$ digraphs of directed girth at least $g$ with $\beta\le\exp(O_g((\log N)^{1-1/g}))$. So the statement that the directed girth can tend to infinity while $\beta=N^{o(1)}$ is from that note. We improve $(\log\log N)^{1/4}$ to $(1-o(1))\log\log N/\log\log\log N$ and the power $1-1/g$ to $1-1/(g-1)$.
+
+For $g=4$ a better construction is known. In~\cite[Theorem~1.1]{EHpaper} we gave digraphs of directed girth at least $4$ with
+\[
+ \beta\le\exp\bigl(O(\sqrt{\log N\log\log N})\bigr).
+\]
+
+\subsection*{What is open}
+For $g=4$ the right power of $\log N$ is $\frac12$, by this and the lower bound of~\cite{HMP}. For no fixed $g\ge5$ do we know it. The bounds are
+\[
+\renewcommand{\arraystretch}{1.25}
+\begin{array}{c|ccccc}
+ g&5&6&7&8&9\\\hline
+ \text{Theorem \ref{thm:fixed}(i)}&1/2&2/3&2/3&3/4&3/4\\
+ \text{Theorem \ref{thm:fixed}(ii)}&3/4&4/5&5/6&6/7&7/8
+\end{array}
+\]
+
+\begin{question}
+What is the right power of $\log N$ for fixed $g\ge5$? For instance, is it $\frac12$ for $g=5$?
+\end{question}
+
+By Theorem~\ref{thm:fixed}(i) it is not $\frac12$ for $g\ge6$. For growing $g$, Theorem~\ref{thm:threshold}(i) shows that $\beta=N^{o(1)}$ is only possible if $g=o(\log\log N)$. We do not know whether every such $g$ can occur, that is, whether the factor $\log\log\log N$ in Theorem~\ref{thm:threshold}(ii) is needed.
+
+\section{Large girth forces large acyclic sets}\label{sec:lower}
+
+The following proposition contains the first parts of both theorems.
+
+\begin{proposition}\label{prop:lower}
+Let $D$ be a digraph on $N\ge3$ vertices of directed girth at least $g\ge4$. Put $h=\floor{g/2}$ and let $\beta(D)=N^\eps$. Then
+\begin{equation}\label{eq:even}
+ \eps^h\log N\ge\log\tfrac43 .
+\end{equation}
+If $g$ is odd, then also
+\begin{equation}\label{eq:odd}
+ \eps^h\log N\ge\log\frac1{\eps\log3} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Two vertices always form an acyclic set, so $0<\eps\le1$. For a set $A$ of vertices we write $\beta(A)$ for the size of its largest acyclic subset. Among all nonempty sets $U$ of vertices for which $\beta(U)/|U|^\eps$ is as small as possible, choose a largest one. Let $M=|U|$ and $b=\beta(U)$. The ratio is $1$ for the set of all vertices and for a single vertex, and at least $1$ for two vertices. So if the smallest ratio is $1$, then $U$ contains all vertices, and if it is less than $1$, then $M\ge3$.
+In both cases $M\ge3$ and $b\ge2$. By the choice of $U$,
+\begin{equation}\label{eq:minimal}
+ \beta(A)\ge p^\eps b\qquad\text{for all }A\subseteq U\text{ with }|A|=pM .
+\end{equation}
+
+\emph{Expansion.} From now on we work in the digraph induced by $U$. Let $A\subseteq U$ be a nonempty set with $|A|=pM$, and let $qM$ be the size of the set $A'$ that consists of $A$ and all out-neighbours of vertices in $A$. No arc goes from $A$ to $U\setminus A'$, so the union of an acyclic subset of $A$ and one of $U\setminus A'$ is acyclic. By~\eqref{eq:minimal} we get $p^\eps+(1-q)^\eps\le1$, and hence
+\begin{equation}\label{eq:expand}
+ q\ge1-(1-p^\eps)^{1/\eps}\ge p^\eps .
+\end{equation}
+The same holds for in-neighbours.
+
+\emph{Two balls.} Fix a vertex $v\in U$. Let $B_i^+$ be the set of vertices that can be reached from $v$ by a directed path of length at most $i$, and let $B_i^-$ be the set of vertices from which $v$ can be reached in this way. We have $|B_0^\pm|/M=M^{-1}$, and $i$ applications of~\eqref{eq:expand} give
+\[
+ |B_i^\pm|\ge M^{-\eps^i}M .
+\]
+Together with~\eqref{eq:minimal} we get $\beta(B_{h-1}^\pm)\ge zb$, where $z=M^{-\eps^h}$.
+
+A vertex other than $v$ in $B_{h-1}^+\cap B_{h-1}^-$ would lie on a closed directed walk of length at most $2h-2$. An arc from $B_{h-1}^+$ to $B_{h-1}^-$ would give one of length at most $2h-1$. Such a walk contains a directed cycle shorter than $g$. So the two balls meet only in $v$, and there is no arc from the first to the second. Let $S^+\subseteq B_{h-1}^+$ and $S^-\subseteq B_{h-1}^-$ be acyclic.
+A directed cycle in $S^+\cup S^-$ would have vertices outside $S^-$ and vertices outside $S^+$. On the way from the former to the latter it would use an arc from $S^+$ to $S^-$. So $S^+\cup S^-$ is acyclic. It follows that $b\ge2zb-1$, and as $b\ge2$ we have $z\le\frac34$. Since $M\le N$, this proves~\eqref{eq:even}.
+
+\emph{Odd girth.} If $g=2h+1$, then also $B_h^+$ and $B_h^-$ meet only in $v$, because a closed directed walk of length $2h$ is still too short. So one of them has at most $(M+1)/2\le\frac23M$ vertices. By the first inequality in~\eqref{eq:expand}, applied to the ball of radius $h-1$, its relative size is at least
+\[
+ 1-(1-z)^{1/\eps}\ge1-e^{-z/\eps}.
+\]
+Therefore $e^{-z/\eps}\ge\frac13$, that is, $z\le\eps\log3$. This proves~\eqref{eq:odd}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}(i)]
+For $N\le2$ all vertices form an acyclic set and the claim is clear. Otherwise \eqref{eq:even} gives $\log\beta(D)=\eps\log N\ge(\log\frac43)^{1/h}(\log N)^{1-1/h}$. As $h\ge2$, the constant is at least $\sqrt{\log\frac43}>\frac12$.
+\end{proof}
+
+For fixed $g=2h+1$, \eqref{eq:odd} gives $\log\beta(D)\ge c_h(\log N)^{1-1/h}(\log\log N)^{1/h}$ for large $N$. In particular, directed girth $5$ forces acyclic sets of size $\exp(c\sqrt{\log N\log\log N})$, while for directed girth $4$ nothing larger can be guaranteed, up to the constant $c$~\cite{EHpaper}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}(i)]
+Let $g\ge C\log\log N$. For large $N$ we have $g\ge4$ and $h=\floor{g/2}\ge\frac C2\log\log N-1$. By~\eqref{eq:even},
+\[
+ \log\frac1\eps\le\frac{\log\log N-\log\log\frac43}h\le\frac2C+o(1).
+\]
+So $\eps\ge c$ for large $N$, for every fixed $c<e^{-2/C}$.
+\end{proof}
+
+If $g/\log\log N\to\infty$, the same calculation gives $\eps\to1$, that is, $\beta(D)\ge N^{1-o(1)}$. To bound the dichromatic number, let $\delta>0$ and remove largest acyclic sets one after another until fewer than $N^\delta$ vertices are left. If $m\ge N^\delta$ vertices are left, then the directed girth is also much larger than $\log\log m$. So for large $N$ we remove at least $m^{1-\delta}\ge mN^{-\delta}$ of them. So this ends after at most $1+N^\delta\log N$ steps, and $\dchi(D)\le1+N^\delta\log N+N^\delta$. As $\delta$ was arbitrary, $\dchi(D)\le N^{o(1)}$.
+
+\section{A construction}\label{sec:construction}
+
+The second parts of both theorems follow from the next result.
+
+\begin{theorem}\label{thm:construction}
+Let $g\ge4$ and $N\ge1$ be integers, and let $c\ge1$ be a real number with
+\begin{equation}\label{eq:condition}
+ 2048\,g^4(\log g)^2\bigl(10^5c\,g(\log g)^2\bigr)^{g-2}\le\frac{\log N}c.
+\end{equation}
+Then there is a digraph on $N$ vertices of directed girth at least $g$ in which every acyclic set has size at most $N^{1/c}$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}(ii)]
+Let $X=\log N$. Condition~\eqref{eq:condition} has the form $Pc^{g-1}\le X$, where $P\ge1$ depends only on $g$. Put $c=(X/P)^{1/(g-1)}$. If $c\ge1$, then Theorem~\ref{thm:construction} gives a digraph in which all acyclic sets have size at most
+\[
+ \exp(X/c)=\exp\bigl(P^{1/(g-1)}X^{1-1/(g-1)}\bigr).
+\]
+If $c<1$, then the right side is at least $e^X=N$, and we can take a digraph without arcs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}(ii)]
+It suffices to find, for every fixed $\eps\in(0,1)$ and all sufficiently large $N$, a digraph of directed girth at least $g=\floor{(1-\eps)Y/\log Y}$, where $Y=\log\log N$, in which all acyclic sets have size at most $N^\eps$. We use Theorem~\ref{thm:construction} with $c=1/\eps$. As $\log g\le\log Y$, we have $10^5c\,g(\log g)^2\le10^5\eps^{-1}\,Y\log Y$. So the logarithm of the left side of~\eqref{eq:condition} is at most
+\[
+ O(\log Y)+g\bigl(\log Y+\log\log Y+O_\eps(1)\bigr)\le(1-\eps+o(1))Y.
+\]
+For large $N$ this is less than $Y-\log c=\log(c^{-1}\log N)$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:construction} follows the method of Hajebi~\cite[Sections~4 and~5]{Hajebi}. From there we take the product over intersecting families together with Shearer's inequality, the sampling of short prefixes, and the way of counting by repeated deletion, which is an instance of the container method. Hajebi starts from hypergraphs that locally look like lexicographic powers, and the note~\cite{Dugongue} projects the result onto a directed cycle.
+We put the directed cycle at the beginning and work with acyclic sets throughout. This makes the argument shorter, since the cycle has a rotational symmetry and its acyclic sets can be bounded by the rank of a matrix. The constants also become better, and this is what matters if $g$ grows.
+
+From now on let $g\ge4$ and $\ell=\log g$. We shall use that $2\log2\le\ell\le g/2$ and $\ell\ge1$.
+
+\subsection*{Two powers of the directed cycle}
+For $k\ge1$ let $\mathcal B_k$ be the digraph whose vertices are the words of length $k$ over $\Z/g\Z$, with an arc from $x$ to $y$ if $x\ne y$ and $y_j=x_j+1$ for the first position $j$ in which they differ.
+
+\begin{lemma}\label{lem:walk}
+Every closed directed walk in $\mathcal B_k$ has length at least $g$.
+\end{lemma}
+
+\begin{proof}
+Let $j$ be the smallest position in which two consecutive words of the walk differ. All words of the walk agree before~$j$. So in every step the letter in position $j$ stays the same or increases by one, and it increases at least once. After the whole walk it has returned to its value, so the number of increases is a positive multiple of~$g$.
+\end{proof}
+
+In the second power every coordinate may move. It is the strong power of the directed cycle, and the lemma about it is due to Gadouleau and Riis~\cite[Proposition~12 and Example~11]{GR}, who used it for networks of large girth. The general fact that the rank of such a matrix bounds the acyclic sets is well known in index coding, see~\cite{BBJK}. Let $\mathcal U_\rho$ be the digraph on $(\Z/g\Z)^\rho$ with an arc from $a$ to $a'$ if $a\ne a'$ and $a'-a$ has only entries $0$ and~$1$.
+
+\begin{lemma}\label{lem:rank}
+Every set of more than $(g-1)^\rho$ vertices of\/ $\mathcal U_\rho$ contains a directed cycle.
+\end{lemma}
+
+\begin{proof}
+Let $P$ be the $g\times g$ matrix with $P_{i,i+1}=1$ for all $i\in\Z/g\Z$ and zeros elsewhere. The matrix $I-P$ has rank $g-1$, so its $\rho$-fold tensor power has rank $(g-1)^\rho$. The entry of this power in row $a$ and column $a'$ is not zero exactly if $a=a'$ or there is an arc from $a$ to $a'$, and the diagonal entries are~$1$. Restrict it to the rows and columns in an acyclic set~$A$. In a suitable order we get a triangular matrix with ones on the diagonal. So $|A|\le(g-1)^\rho$.
+\end{proof}
+
+We need cycles whose arcs move many coordinates at the same time. For this we restrict $\mathcal U_\rho$ to points that are far apart.
+
+\begin{lemma}\label{lem:code}
+Let $\rho\ge g^4$. There is a set $K\subseteq(\Z/g\Z)^\rho$ with
+\[
+ |K|\ge(g-1)^\rho e^{\rho/(2g)}
+\]
+in which any two points differ in at least $\rho/g^4$ coordinates.
+\end{lemma}
+
+\begin{proof}
+Let $b=\ceil{\rho/g^4}$, and let $K$ be a maximal set in which any two points differ in at least $b$ coordinates. Then every point $x$ differs from some $a\in K$ in fewer than $b$ coordinates. Write $d(a,x)$ for the number of coordinates in which $a$ and $x$ differ, and let $\lambda=g^{-4}$. We get
+\[
+ g^\rho\lambda^b\le\sum_x\sum_{a\in K}\lambda^{d(a,x)}=|K|\bigl(1+(g-1)\lambda\bigr)^\rho\le|K|e^{\rho/g^3}.
+\]
+Since $b\le2\rho/g^4$ and $\ell\le g/2$, we have $\lambda^b=e^{-4b\ell}\ge e^{-4\rho/g^3}$. So $|K|\ge g^\rho e^{-5\rho/g^3}\ge g^\rho e^{-\rho/(2g)}$, and $g^\rho\ge(g-1)^\rho e^{\rho/g}$.
+\end{proof}
+
+\subsection*{Maps that find every large set early}
+To pass from points of $\mathcal U_\rho$ to words, we read the coordinates of a point in a random order, with repetitions.
+
+\begin{lemma}\label{lem:maps}
+Let $s\ge1$ and $\rho\ge g^4s$ be integers, and let $T=\ceil{32\rho\ell}$. There are maps $f_1,\dots,f_s\colon[T]\to[\rho]$ such that for every set $A\subseteq[\rho]$ of at least $\rho/g^4$ elements the following holds. For each $i$ there is a smallest $t_i\in[T]$ with $f_i(t_i)\in A$, and $t_1+\dots+t_s\le T$.
+\end{lemma}
+
+\begin{proof}
+It suffices to consider sets $A$ with exactly $b=\ceil{\rho/g^4}$ elements. Let $f_1,\dots,f_s$ be independent infinite sequences of independent uniform elements of $[\rho]$. The position $t_i$ of the first element of $A$ in $f_i$ has a geometric distribution with parameter $p=b/\rho$. With $z=1+p/2$ we have
+\[
+ \mathbb E\,z^{t_i}=\sum_{k\ge1}p(1-p)^{k-1}z^k=\frac{pz}{1-(1-p)z}=\frac{2+p}{1+p}\le2 .
+\]
+So $t_1+\dots+t_s>T$ has probability at most $2^sz^{-T}$. Here $s\log2\le b\ell/2$ and $z^T\ge e^{pT/4}\ge e^{8b\ell}$. The number of sets $A$ is
+\[
+ \binom\rho b\le\Bigl(\frac{e\rho}b\Bigr)^b\le(eg^4)^b\le e^{5b\ell}.
+\]
+Hence with positive probability the sum is at most $T$ for all~$A$.
+\end{proof}
+
+\subsection*{Counting acyclic tuples}
+For a digraph $\mathcal B$ and $s\ge1$ let $\mathcal B^s$ be the digraph on the $s$-tuples of vertices of $\mathcal B$ with an arc from $x$ to $y$ if there is an arc from $x_i$ to $y_i$ for every $i\in[s]$. A tuple of vertices of a digraph is \emph{acyclic} if the set of its entries is.
+
+\begin{lemma}\label{lem:count}
+Let $s\ge1$, and let $n$ satisfy $\log n\ge2048\,g^4\ell^2s$. There is $T$ such that, with $V$ the vertex set of $\mathcal B_T^s$, at most
+\[
+ \bigl(|V|\,n^{-\gamma}\bigr)^n,\qquad\gamma=\frac1{16384\,g\ell^2},
+\]
+of the $n$-tuples in $V^n$ are acyclic.
+\end{lemma}
+
+\begin{proof}
+Let $L=\log n$ and $\rho=\floor{L/(1024\ell^2)}$. Then $\rho\ge g^4s$ and $\rho\ge L/(2048\ell^2)$. Let $K$ be as in Lemma~\ref{lem:code}, let $T$ and $f_1,\dots,f_s$ be as in Lemma~\ref{lem:maps}, and put $\theta=e^{-\rho/(2g)}$.
+
+\emph{Copies of $K$.} For every array $d=(d_{ij})$ of elements of $\Z/g\Z$ with $i\in[s]$ and $j\in[T]$, let
+\[
+ \Phi_d\colon(\Z/g\Z)^\rho\to V,\qquad\Phi_d(a)_{ij}=a_{f_i(j)}+d_{ij} .
+\]
+Let $a,a'\in K$, let $a\to a'$ be an arc of $\mathcal U_\rho$, and let $A$ be the set of coordinates in which $a$ and $a'$ differ. It has at least $\rho/g^4$ elements. The $i$-th words of $\Phi_d(a)$ and $\Phi_d(a')$ first differ in the position $t_i$ from Lemma~\ref{lem:maps}, and there the letter increases by one. So $\Phi_d(a)\to\Phi_d(a')$ is an arc of $\mathcal B_T^s$, and the first differences in the $s$ words are in positions whose sum is at most~$T$.
+
+\emph{Cylinders.} A \emph{cylinder} is the set of all $x\in V$ in which an initial segment of each of the $s$ words is prescribed. The segments may be empty, and their lengths must add up to at most $2T$. There are at most $2^{2T+s}$ choices for the lengths. Since $s\le T\le33\rho\ell$, the number of cylinders is at most
+\[
+ 2^{2T+s}g^{2T}\le e^{7T\ell/2}\le e^{116\rho\ell^2}\le n^{1/8}\le\theta n^{1/2}.
+\]
+
+\emph{Claim.} Let $X\subseteq V$ with $|X|>2\theta|V|$. There are $k\le g^\rho$ and subsets $Z_1,\dots,Z_k$ of $X$ with at least $n^{-1/2}|V|$ elements each, such that no acyclic set meets all of them.
+
+To prove this, remove from $X$ all points that lie in some cylinder that contains fewer than $n^{-1/2}|V|$ points of $X$. We lose at most $\theta|V|$ points. So the remaining set $X'$ has more than $\theta|V|$ points. If the entries of $d$ are uniform and independent, then $\Phi_d(a)$ is uniform in $V$ for every $a$. So for some $d$ there are more than $\theta|K|\ge(g-1)^\rho$ points $a\in K$ with $\Phi_d(a)\in X'$. By Lemma~\ref{lem:rank} these points contain a directed cycle $a_1\to a_2\to\dots\to a_k\to a_1$ of~$\mathcal U_\rho$.
+
+Fix $l\in[k]$. In each of its $s$ words, $\Phi_d(a_l)$ has a first difference from $\Phi_d(a_{l-1})$ and one from $\Phi_d(a_{l+1})$, with indices modulo $k$. Prescribe the word up to the later of these two positions. This gives a cylinder, since the lengths add up to at most $2T$. Let $Z_l$ be the set of points of $X$ in it. As $\Phi_d(a_l)\in X'$, it has at least $n^{-1/2}|V|$ elements. If $z_l\in Z_l$ for all $l$, then in each word $z_l$ and $z_{l+1}$ agree with
+$\Phi_d(a_l)$ and $\Phi_d(a_{l+1})$ up to and including the first difference of the latter two. So $z_l\to z_{l+1}$ is an arc for every $l$, and $z_1,\dots,z_k$ form a closed directed walk. Hence no acyclic set meets all of $Z_1,\dots,Z_k$.
+
+\emph{Deleting one set at a time.} We show by induction on $m\ge0$ that a set $X\subseteq V$ with
+\[
+ |X|\le(mn^{-1/2}+2\theta)|V|
+\]
+contains at most $g^{\rho m}(2\theta|V|)^n$ acyclic $n$-tuples. This is clear if $|X|\le2\theta|V|$, and in particular for $m=0$. Otherwise take $Z_1,\dots,Z_k$ from the claim. The entries of an acyclic tuple avoid one of these sets, so the tuple lies in $X\setminus Z_l$ for some~$l$. Each of these $k\le g^\rho$ sets satisfies the assumption for $m-1$, and the induction is complete.
+
+For $X=V$ and $m=\ceil{\sqrt n}$ we get at most $g^{\rho m}(2\theta)^n|V|^n$ acyclic $n$-tuples. By the lower bound for $L$ we have $\sqrt n\ge8g\ell$, and so $m\ell\le2\sqrt n\,\ell\le n/(4g)$. Also $\log2\le\rho/(8g)$. Therefore
+\[
+ \log\bigl(g^{\rho m}(2\theta)^n\bigr)=\rho m\ell+n\log2-\frac{n\rho}{2g}\le-\frac{n\rho}{8g}\le-\gamma nL. \qedhere
+\]
+\end{proof}
+
+\subsection*{Combining many rows}
+
+\begin{proof}[Proof of Theorem~\ref{thm:construction}]
+Let $n=\ceil{N^{1/c}}$, so that $\log n\ge(\log N)/c$. Let $h=g-1$, let $\gamma$ be as in Lemma~\ref{lem:count}, and put
+\[
+ \eta=\floor{16384\,c\,g^2\ell^2}+1,\qquad s=\binom{\eta-1}{h-1}.
+\]
+Since $\eta-1\le16384\,c\,g^2\ell^2$ and $g\le2(g-2)$, we have
+\[
+ s\le\Bigl(\frac{e(\eta-1)}{g-2}\Bigr)^{g-2}\le\bigl(10^5c\,g\ell^2\bigr)^{g-2}.
+\]
+So~\eqref{eq:condition} allows us to use Lemma~\ref{lem:count} for this $s$. Let $\mathcal B=\mathcal B_T$, and let $B$ be its vertex set.
+
+Let $\mathcal W$ be the set of all $h$-element subsets of $[\eta]$. For $i\in[\eta]$ let $\mathcal W_i$ be the set of those that contain $i$. It has $s$ elements. We define a digraph on $\Omega=B^{\mathcal W}$. There is an arc from $x$ to $y$ if there is $i\in[\eta]$ such that $x_S\to y_S$ is an arc of $\mathcal B$ for all $S\in\mathcal W_i$.
+
+\emph{Every closed directed walk in $\Omega$ has length at least $g$.} Suppose that there is one of length $k\le h$. Choose an $i$ for each of its arcs. Some $S\in\mathcal W$ contains all of the chosen $i$. The coordinates $x_S$ then form a closed directed walk of length $k$ in $\mathcal B$, which contradicts Lemma~\ref{lem:walk}.
+
+\emph{Few $n$-tuples in $\Omega$ are acyclic.} Let $x=(x^1,\dots,x^n)\in\Omega^n$ be acyclic and $i\in[\eta]$. The restrictions of $x^1,\dots,x^n$ to $\mathcal W_i$ form an $n$-tuple of vertices of $\mathcal B^s$. It is acyclic too. Otherwise, choose for every vertex of a directed cycle in it an entry of $x$ with this restriction. These entries form a closed directed walk in $\Omega$. By Lemma~\ref{lem:count} there are at most $(|B|^sn^{-\gamma})^n$ possibilities for the restriction.
+Every $S\in\mathcal W$ belongs to exactly $h$ of the sets $\mathcal W_i$. We apply Shearer's inequality~\cite{Shearer} to the set of acyclic $n$-tuples, as a subset of $(B^n)^{\mathcal W}$. It gives at most
+\[
+ \prod_{i\in[\eta]}\bigl(|B|^sn^{-\gamma}\bigr)^{n/h}=\bigl(|\Omega|\,n^{-\gamma\eta/h}\bigr)^n
+\]
+acyclic $n$-tuples, because $s\eta/h=\binom\eta h=|\mathcal W|$. Moreover, $\gamma\eta/h>c$.
+
+\emph{Sampling.} Choose $N$ points of $\Omega$ independently and uniformly. The indices are the vertices of our digraph, and there is an arc between two indices if there is one between their points. A directed cycle of this digraph gives a closed directed walk of the same length in $\Omega$, so the directed girth is at least~$g$. If $n$ indices form an acyclic set, then their points form an acyclic tuple, again by choosing an index for each vertex of a cycle. The expected number of such sets is less than
+$N^nn^{-cn}\le1$. So for some choice there are none, and all acyclic sets have at most $n-1<N^{1/c}$ elements.
+\end{proof}
+
+\section{Formal verification}\label{sec:lean}
+
+Theorems~\ref{thm:threshold} and~\ref{thm:fixed} have been checked in Lean~4~\cite{Lean} with the library mathlib~\cite{mathlib}. The source is distributed with this paper. The statements, with all definitions behind them, are in the files \texttt{Statement.lean} and \texttt{ConsequencesStatement.lean}, which contain no proofs. The theorems are
+\begin{center}
+\begin{tabular}{ll}
+Theorem~\ref{thm:threshold} & \texttt{polynomialTheorem}, \texttt{constructionTheorem}\\
+Theorem~\ref{thm:fixed} & \texttt{lowerTheorem}, \texttt{fixedGirthTheorem}\\
+Proposition~\ref{prop:lower} & \texttt{exactLowerTheorem}\\
+Every $c<e^{-2/C}$ in Theorem~\ref{thm:threshold}(i) & \texttt{sharpPolynomialTheorem}\\
+$\dchi(D)\le N^{o(1)}$ for $g/\log\log N\to\infty$ & \texttt{dichromaticTheorem}
+\end{tabular}
+\end{center}
+Statements with $o(1)$ are written with an $\eps$. For example, \texttt{dichromaticTheorem} says that for every $\delta>0$ there is $C$ such that for all large $N$ every digraph on $N$ vertices of directed girth at least $C\log\log N$ has dichromatic number at most $N^\delta$. The proofs use the three standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}), and no result from the literature is assumed.
+
+The formal proof of the construction follows Section~\ref{sec:construction}. Theorem~\ref{thm:construction} is an intermediate result there, with the same condition~\eqref{eq:condition}. It is the lemma \texttt{core\textquotesingle} in \texttt{Rates.lean}. Shearer's inequality is proved in the form that is needed.
+
+Not formalized are the better rate for fixed odd $g$, which follows from~\eqref{eq:odd} as explained in Section~\ref{sec:lower}, and the comparisons with earlier work.
+
+\section*{Note on AI assistance}
+AI systems (OpenAI Codex and Anthropic Claude) found the proofs, wrote the Lean formalization, searched the literature and wrote this paper. No person has checked the arguments. The literature search, on 22 December 2026, found no earlier proof of Theorem~\ref{thm:threshold} or of Theorem~\ref{thm:fixed} for $g\ge5$. It was not exhaustive.
+
+\begin{thebibliography}{9}
+\bibitem{BBJK} Z. Bar-Yossef, Y. Birk, T. S. Jayram and T. Kol, Index coding with side information, \emph{IEEE Trans. Inform. Theory} 57 (2011), 1479--1494.
+\bibitem{Shearer} F. R. K. Chung, R. L. Graham, P. Frankl and J. B. Shearer, Some intersection theorems for ordered sets and graphs, \emph{J. Combin. Theory Ser. A} 43 (1986), 23--37.
+\bibitem{Dugongue} Dugongue, Large directed girth and nearly linear dichromatic number, note of 6 December 2026 in the GitHub repository \emph{MathProofs}, \href{https://github.com/Dugongue/MathProofs/blob/3b266bb0ac9f5de60b8683f2052ce3d954635e60/DecemberOverallProofs/ConvexShatteringAndDirectedGirth.md}{file ConvexShatteringAndDirectedGirth.md}.
+\bibitem{Erdos} P. Erd\H{o}s, Graph theory and probability, \emph{Canad. J. Math.} 11 (1959), 34--38.
+\bibitem{GR} M. Gadouleau and S. Riis, Graph-theoretical constructions for graph entropy and network coding based communications, \emph{IEEE Trans. Inform. Theory} 57 (2011), \href{https://doi.org/10.1109/TIT.2011.2155618}{doi:10.1109/TIT.2011.2155618}, \href{https://arxiv.org/abs/1010.2619v2}{arXiv:1010.2619v2}.
+\bibitem{Hajebi} S. Hajebi, Lexicographic amplification for directed hypergraphs, \href{https://arxiv.org/abs/2612.06264v2}{arXiv:2612.06264v2} (2026).
+\bibitem{HMP} A. Harutyunyan, C. McDiarmid and G. Puig i Surroca, Acyclic sets and colorings in digraphs under restrictions on degrees and cycle lengths, \emph{J. Graph Theory} (2026), published online, \href{https://arxiv.org/abs/2603.02947}{arXiv:2603.02947}.
+\bibitem{KLMR} P. Keevash, Z. Li, B. Mohar and B. Reed, Digraph girth via chromatic number, \emph{SIAM J. Discrete Math.} 27 (2013), 693--696.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{EHpaper} S. Premkrishna, The directed and multicolour Erd\H{o}s--Hajnal problems, preprint, December 2026. \url{https://github.com/ShrishPremkrishna/erdos-hajnal-directed-multicolour}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,80 @@
+exactLowerTheorem : ExactLowerTheorem
+lowerTheorem : LowerTheorem
+polynomialTheorem : PolynomialTheorem
+constructionTheorem : ConstructionTheorem
+fixedGirthTheorem : FixedGirthTheorem
+sharpPolynomialTheorem : SharpPolynomialTheorem
+dichromaticTheorem : DichromaticTheorem
+def DirectedGirth.IsCycle.{u_1} : {V : Type u_1} → (V → V → Prop) → {k : ℕ} → (ZMod k → V) → Prop :=
+fun {V} D {k} x => Function.Injective x ∧ ∀ (i : ZMod k), D (x i) (x (i + 1))
+def DirectedGirth.GirthAtLeast.{u_1} : {V : Type u_1} → (V → V → Prop) → ℕ → Prop :=
+fun {V} D g => ∀ (k : ℕ), 0 < k → k < g → ∀ (x : ZMod k → V), ¬IsCycle D x
+def DirectedGirth.IsAcyclic.{u_1} : {V : Type u_1} → (V → V → Prop) → Finset V → Prop :=
+fun {V} D A => ∀ (k : ℕ), 0 < k → ∀ (x : ZMod k → V), (∀ (i : ZMod k), x i ∈ A) → ¬IsCycle D x
+def DirectedGirth.DichromaticAtMost.{u_1} : {V : Type u_1} → [Fintype V] → (V → V → Prop) → ℕ → Prop :=
+fun {V} [Fintype V] D k => ∃ f, ∀ (j : Fin k), IsAcyclic D {v | f v = j}
+def DirectedGirth.ExactLowerTheorem : Prop :=
+∀ (g : ℕ),
+  4 ≤ g →
+    ∀ (V : Type) [inst : Fintype V] (D : V → V → Prop),
+      3 ≤ Fintype.card V →
+        GirthAtLeast D g →
+          ∃ A,
+            IsAcyclic D A ∧
+              ∃ ε,
+                0 < ε ∧
+                  ↑A.card = ↑(Fintype.card V) ^ ε ∧
+                    Real.log (4 / 3) ≤ ε ^ (g / 2) * Real.log ↑(Fintype.card V) ∧
+                      (Odd g → Real.log (1 / (ε * Real.log 3)) ≤ ε ^ (g / 2) * Real.log ↑(Fintype.card V))
+def DirectedGirth.LowerTheorem : Prop :=
+∀ (g : ℕ),
+  4 ≤ g →
+    ∀ (V : Type) [inst : Fintype V] [Nonempty V] (D : V → V → Prop),
+      GirthAtLeast D g →
+        ∃ A, IsAcyclic D A ∧ Real.exp (1 / 4 * Real.log ↑(Fintype.card V) ^ (1 - 1 / ↑(g / 2))) ≤ ↑A.card
+def DirectedGirth.PolynomialTheorem : Prop :=
+∀ (C : ℝ),
+  0 < C →
+    ∃ c,
+      0 < c ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          ∀ (D : Fin N → Fin N → Prop),
+            GirthAtLeast D ⌈C * Real.log (Real.log ↑N)⌉₊ → ∃ A, IsAcyclic D A ∧ ↑N ^ c ≤ ↑A.card
+def DirectedGirth.ConstructionTheorem : Prop :=
+∀ (ε : ℝ),
+  0 < ε →
+    ∀ᶠ (N : ℕ) in Filter.atTop,
+      ∃ D,
+        (∀ (g : ℕ), ↑g ≤ (1 - ε) * (Real.log (Real.log ↑N) / Real.log (Real.log (Real.log ↑N))) → GirthAtLeast D g) ∧
+          ∀ (A : Finset (Fin N)), IsAcyclic D A → ↑A.card ≤ ↑N ^ ε
+def DirectedGirth.FixedGirthTheorem : Prop :=
+∀ (g : ℕ),
+  4 ≤ g →
+    ∃ C,
+      ∀ (N : ℕ),
+        0 < N →
+          ∃ D,
+            GirthAtLeast D g ∧
+              ∀ (A : Finset (Fin N)), IsAcyclic D A → ↑A.card ≤ Real.exp (C * Real.log ↑N ^ (1 - 1 / (↑g - 1)))
+def DirectedGirth.SharpPolynomialTheorem : Prop :=
+∀ (C : ℝ),
+  0 < C →
+    ∀ c < Real.exp (-2 / C),
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ∀ (D : Fin N → Fin N → Prop),
+          GirthAtLeast D ⌈C * Real.log (Real.log ↑N)⌉₊ → ∃ A, IsAcyclic D A ∧ ↑N ^ c ≤ ↑A.card
+def DirectedGirth.DichromaticTheorem : Prop :=
+∀ (δ : ℝ),
+  0 < δ →
+    ∃ C,
+      0 < C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          ∀ (D : Fin N → Fin N → Prop),
+            GirthAtLeast D ⌈C * Real.log (Real.log ↑N)⌉₊ → ∃ k, ↑k ≤ ↑N ^ δ ∧ DichromaticAtMost D k
+'DirectedGirth.exactLowerTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.lowerTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.polynomialTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.constructionTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.fixedGirthTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.sharpPolynomialTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectedGirth.dichromaticTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
